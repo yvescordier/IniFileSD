@@ -51,12 +51,12 @@ ports_actifs = 80,443,8080
 ```cpp
 #include <Arduino.h>
 #include <SD.h>
-#include <IniFile.h>
+#include <IniFileSD.h>
 
 constexpr uint8_t SD_CS_PIN = 10;
 
 IniTable config;
-IniFile ini;
+IniFileSD ini;
 
 void setup() {
   Serial.begin(115200);
