@@ -1,0 +1,43 @@
+#######################################
+# Syntax Coloring Map For IniFile
+#######################################
+
+#######################################
+# Datatypes (KEYWORD1)
+#######################################
+
+IniFileSD	KEYWORD1
+IniTable	KEYWORD1
+tableElem	KEYWORD1
+
+#######################################
+# Methods and Functions (KEYWORD2)
+#######################################
+
+setComment	KEYWORD2
+getComment	KEYWORD2
+getSize	KEYWORD2
+readIni	KEYWORD2
+open	KEYWORD2
+close	KEYWORD2
+setIniTable	KEYWORD2
+getItem	KEYWORD2
+addItem	KEYWORD2
+printTable	KEYWORD2
+emptyTable	KEYWORD2
+trimRight	KEYWORD2
+trimLeft	KEYWORD2
+trim	KEYWORD2
+upper	KEYWORD2
+removeComment	KEYWORD2
+parseStringChar	KEYWORD2
+split_in_place	KEYWORD2
+parseIP	KEYWORD2
+
+#######################################
+# Constants (LITERAL1)
+#######################################
+
+_sizeIdent	LITERAL1
+_sizeVal	LITERAL1
+_sizeLine	LITERAL1
