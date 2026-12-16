@@ -8,7 +8,7 @@
  *          - Des fonctions utilitaires légères opérant sur des chaînes C terminées par `'\0'`.
  *
  * @author Yves Cordier (Altituduino)
- * @version 2.3.0
+ * @version 2.3.1
  * @date 2026-12-16
  * @copyright Copyright (c) 2026 Yves Cordier - Altituduino.com
  * @license GPL-3.0-or-later
