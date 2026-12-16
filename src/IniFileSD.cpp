@@ -4,7 +4,7 @@
  * @details Conçu pour les environnements embarqués type Arduino (mémoire contrainte, sans `std::string`
  *          ni `std::vector`), en privilégiant les tampons bornés et le découpage en place.
  * @author Yves Cordier (Altituduino)
- * @version 2.3.0
+ * @version 2.3.1
  * @date 2026-12-16
  * @copyright Copyright (c) 2026 Yves Cordier - Altituduino.com
  * @license GPL-3.0-or-later
