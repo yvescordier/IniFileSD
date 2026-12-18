@@ -4,8 +4,8 @@
  * @details Conçu pour les environnements embarqués type Arduino (mémoire contrainte, sans `std::string`
  *          ni `std::vector`), en privilégiant les tampons bornés et le découpage en place.
  * @author Yves Cordier (Altituduino)
- * @version 2.3.1
- * @date 2026-12-16
+ * @version 2.3.2
+ * @date 2026-12-18
  * @copyright Copyright (c) 2026 Yves Cordier - Altituduino.com
  * @license GPL-3.0-or-later
  */
@@ -255,6 +255,72 @@ boolean parseIP(const char* ipStr, uint8_t ip[4]) {
 	return true;
 }
 
+/**
+ * @brief Convertit un caractère hexadécimal ASCII en valeur entière (0..15).
+ * @param c Caractère à convertir ('0'..'9', 'A'..'F', 'a'..'f').
+ * @return Valeur 0..15, ou -1 si le caractère n'est pas un chiffre hexadécimal.
+ */
+static int hexVal(char c) {
+	if (c >= '0' && c <= '9') return c - '0'; /**< Chiffre décimal (0..9) */
+	if (c >= 'A' && c <= 'F') return c - 'A' + 10; /**< Lettre hexadécimale majuscule (10..15) */
+	if (c >= 'a' && c <= 'f') return c - 'a' + 10; /**< Lettre hexadécimale minuscule (10..15) */
+	return -1; /**< Caractère hors base hexadécimale */
+}
+
+/**
+ * @brief Parse une adresse MAC en 6 octets sans modifier la chaîne d'entrée.
+ * @param macStr Chaîne MAC (collée ou séparée par ':', '-' ou ' ', sans mélange de séparateurs).
+ * @param mac Tableau de sortie de 6 octets où écrire l'adresse décodée.
+ * @return true si l'adresse MAC est valide et complète, false sinon.
+ */
+boolean parseMac(const char* macStr, uint8_t mac[6]) {
+	/* Vérifie que les pointeurs d'entrée et de sortie ne sont pas nuls */
+	if (!macStr || !mac) {
+		return false;
+	}
+
+	uint8_t nibbles[12]; /**< Tampon temporaire des 12 demi-octets (quartets) hexadécimaux */
+	int count = 0;       /**< Nombre de quartets déjà collectés */
+	char sep = '\0';     /**< Mémorise le premier séparateur rencontré (':', '-' ou ' ') */
+
+	for (size_t i = 0; macStr[i] != '\0'; ++i) {
+		char c = macStr[i];
+
+		/* Traite les séparateurs autorisés tout en interdisant les formats mixtes */
+		if (c == ':' || c == '-' || c == ' ') {
+			if (sep == '\0') {
+				sep = c; /**< Fixe le séparateur unique attendu pour le reste de la chaîne */
+			} else if (c != sep) {
+				return false; /**< Rejette les séparateurs mixtes (ex. "AA:BB-CC") */
+			}
+			continue; /**< Ignore le séparateur et passe au caractère suivant */
+		}
+
+		/* Convertit et vérifie que le caractère est un chiffre hexadécimal valide */
+		int v = hexVal(c);
+		if (v < 0) {
+			return false; /**< Rejette tout caractère non hexadécimal */
+		}
+		if (count >= 12) {
+			return false; /**< Rejette les adresses comportant plus de 12 quartets */
+		}
+		nibbles[count++] = static_cast<uint8_t>(v);
+	}
+
+	/* Exige exactement 12 quartets (6 octets complets) */
+	if (count != 12) {
+		return false; /**< Rejette les adresses MAC incomplètes */
+	}
+
+	/* Assemble chaque octet à partir de deux quartets consécutifs (poids fort puis poids faible) */
+	for (int i = 0; i < 6; ++i) {
+		mac[i] = static_cast<uint8_t>((nibbles[2 * i] << 4) | nibbles[2 * i + 1]);
+	}
+
+	return true;
+}	
+		
+			 
 /* ============================================================================
  * Méthodes de IniFile : cycle de vie et configuration
  * ============================================================================ */
@@ -346,6 +412,14 @@ boolean IniFileSD::readLine() {
 			}
 		}
 		i = _file.read();
+	}
+
+	/* Absorbe le second octet éventuel d'une fin de ligne CRLF (\r\n) ou LFCR (\n\r) */
+	if (i == 13 || i == 10) {
+		int next = _file.peek();
+		if ((i == 13 && next == 10) || (i == 10 && next == 13)) {
+			_file.read();
+		}
 	}
 
 	ligneCourante[j] = '\0'; /**< Termine toujours `ligneCourante` par `'\0'` */

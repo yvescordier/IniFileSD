@@ -8,8 +8,8 @@
  *          - Des fonctions utilitaires légères opérant sur des chaînes C terminées par `'\0'`.
  *
  * @author Yves Cordier (Altituduino)
- * @version 2.3.1
- * @date 2026-12-16
+ * @version 2.3.2
+ * @date 2026-12-18
  * @copyright Copyright (c) 2026 Yves Cordier - Altituduino.com
  * @license GPL-3.0-or-later
  *
@@ -386,6 +386,19 @@ int split_in_place(char* str, char delimiter, char** out_tokens, int max_tokens,
  * @return `true` si `ipStr` représente une adresse IPv4 valide, `false` sinon.
  */
 boolean parseIP(const char* ipStr, uint8_t ip[4]);
+
+/**
+ * @brief Décode une chaîne d'adresse MAC (collée ou séparée) en 6 octets (`0x00..0xFF`).
+ * @details Accepte les formats `AABBCCDDEEFF`, `AA:BB:CC:DD:EE:FF`, `AA-BB-CC-DD-EE-FF`
+ *          et `AA BB CC DD EE FF` (casse mixte autorisée), sans mélanger les séparateurs.
+ *          La chaîne d'entrée n'est pas modifiée et le tableau `mac` n'est rempli que si
+ *          les 12 quartets hexadécimaux sont valides.
+ * @param[in]  macStr Chaîne C contenant l'adresse MAC à analyser.
+ * @param[out] mac    Tableau de 6 octets (`uint8_t[6]`) recevant l'adresse décodée.
+ * @return `true` si `macStr` représente une adresse MAC valide, `false` sinon.
+ */
+boolean parseMac(const char* macStr, uint8_t mac[6]);
+
 
 /** @} */ // fin de IniStringUtils
 
